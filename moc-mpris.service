@@ -1,0 +1,15 @@
+[Unit]
+Description=MPRIS D-Bus interface for MOC (Music On Console)
+Documentation=https://github.com/daper/moc
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/moc-mpris.py
+Restart=on-failure
+RestartSec=2
+Environment=PYTHONUNBUFFERED=1
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%U/bus
+
+[Install]
+WantedBy=default.target
