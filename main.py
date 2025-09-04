@@ -145,6 +145,11 @@ class MocMPRIS(dbus.service.Object):
 
 
 if __name__ == '__main__':
+    process = subprocess.run(["mocp", "-S"], capture_output=True, text=True)
+    if process.returncode != 0:
+        if "Server is already running" in process.stdout.strip():
+            raise RuntimeError("MOC Server не удалось запустить")
+    
     player = MocMPRIS()
     print("MPRIS-сервис для MOC запущен.")
     loop = GLib.MainLoop()
