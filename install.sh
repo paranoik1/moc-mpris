@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -ex
+
 script=$(realpath 'moc-mpris.py')
 service=$(realpath 'moc-mpris.service')
 
