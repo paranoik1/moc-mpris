@@ -7,11 +7,13 @@ import dbus.service
 from dbus.mainloop.glib import DBusGMainLoop
 from gi.repository import GLib
 
-
 DBusGMainLoop(set_as_default=True)
 
 BUS_NAME = "org.mpris.MediaPlayer2.moc"
 OBJECT_PATH = "/org/mpris/MediaPlayer2"
+PLAYER_IFACE = "org.mpris.MediaPlayer2.Player"
+DBUS_PROPERTIES_IFACE = "org.freedesktop.DBus.Properties"
+MPRIS_PLAYER_IFACE = "org.mpris.MediaPlayer2"
 
 # Состояния воспроизведения
 PLAYBACK_STATUS = {"STOP": "Stopped", "PLAY": "Playing", "PAUSE": "Paused"}
@@ -53,13 +55,13 @@ class MocMPRIS(dbus.service.Object):
     # --- org.mpris.MediaPlayer2 (корневой интерфейс) ---
 
     @dbus.service.method(
-        dbus_interface="org.mpris.MediaPlayer2", in_signature="", out_signature=""
+        dbus_interface=MPRIS_PLAYER_IFACE, in_signature="", out_signature=""
     )
     def Quit(self):
         run_moc_command("-x")
 
     @dbus.service.method(
-        dbus_interface="org.freedesktop.DBus.Properties",
+        dbus_interface=DBUS_PROPERTIES_IFACE,
         in_signature="ss",
         out_signature="v",
     )
@@ -67,12 +69,12 @@ class MocMPRIS(dbus.service.Object):
         return self.GetAll(interface_name)[property_name]
 
     @dbus.service.method(
-        dbus_interface="org.freedesktop.DBus.Properties",
+        dbus_interface=DBUS_PROPERTIES_IFACE,
         in_signature="s",
         out_signature="a{sv}",
     )
     def GetAll(self, interface_name):
-        if interface_name == "org.mpris.MediaPlayer2":
+        if interface_name == MPRIS_PLAYER_IFACE:
             return {
                 "CanQuit": False,
                 "Fullscreen": False,
@@ -83,13 +85,13 @@ class MocMPRIS(dbus.service.Object):
                 "SupportedUriSchemes": dbus.Array([dbus.String("file")], signature="s"),
                 "SupportedMimeTypes": dbus.Array([], signature="s"),
             }
-        elif interface_name == "org.mpris.MediaPlayer2.Player":
+        elif interface_name == PLAYER_IFACE:
             status = get_moc_status()
 
             playback = "Stopped"
             if status:
-                state = status.get("State")
-                playback = PLAYBACK_STATUS[state]
+                state = status.get("State", "None")
+                playback = PLAYBACK_STATUS.get(state, "None")
 
             return {
                 "PlaybackStatus": dbus.String(playback),
@@ -109,36 +111,36 @@ class MocMPRIS(dbus.service.Object):
             }
         else:
             raise dbus.exceptions.DBusException(
-                "org.freedesktop.DBus.Properties.UnknownInterface",
+                DBUS_PROPERTIES_IFACE + ".UnknownInterface",
                 f"Interface {interface_name} не поддерживается",
             )
 
     # --- org.mpris.MediaPlayer2.Player ---
-    # @dbus.service.method(dbus_interface="org.mpris.MediaPlayer2.Player")
+    # @dbus.service.method(dbus_interface=PLAYER_IFACE)
     # def Seek(self, seek: int):
     #     run_moc_command("-k", str(seek / 1000))
 
-    @dbus.service.method(dbus_interface="org.mpris.MediaPlayer2.Player")
+    @dbus.service.method(dbus_interface=PLAYER_IFACE)
     def PlayPause(self):
         run_moc_command("-G")
 
-    @dbus.service.method(dbus_interface="org.mpris.MediaPlayer2.Player")
+    @dbus.service.method(dbus_interface=PLAYER_IFACE)
     def Play(self):
         run_moc_command("-U")
 
-    @dbus.service.method(dbus_interface="org.mpris.MediaPlayer2.Player")
+    @dbus.service.method(dbus_interface=PLAYER_IFACE)
     def Pause(self):
         run_moc_command("-P")
 
-    @dbus.service.method(dbus_interface="org.mpris.MediaPlayer2.Player")
+    @dbus.service.method(dbus_interface=PLAYER_IFACE)
     def Stop(self):
         run_moc_command("-s")
 
-    @dbus.service.method(dbus_interface="org.mpris.MediaPlayer2.Player")
+    @dbus.service.method(dbus_interface=PLAYER_IFACE)
     def Next(self):
         run_moc_command("-f")
 
-    @dbus.service.method(dbus_interface="org.mpris.MediaPlayer2.Player")
+    @dbus.service.method(dbus_interface=PLAYER_IFACE)
     def Previous(self):
         run_moc_command("-r")
 
